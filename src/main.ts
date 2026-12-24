@@ -1,8 +1,8 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/examples/jsm/Addons.js'
 import { FluidGrid2D } from './solver/Fluid'
-import { xyToIndex } from './solver/utils'
-import { createMeshGrid } from './utils/geometry/geometry'
+import { createInstanceGrid } from './utils/geometry/geometry'
+import { renderFluidInstanceGrid2D } from './utils/render/render'
 
 const GRID_SIZE = 100
 
@@ -23,33 +23,24 @@ const scene = new THREE.Scene()
 const axisHelper = new THREE.AxesHelper()
 scene.add(axisHelper)
 
-const grid = createMeshGrid(GRID_SIZE, GRID_SIZE, 0.1, 0.1)
-const gridGroup = new THREE.Group()
-grid.flat().forEach((mesh) => gridGroup.add(mesh))
-scene.add(gridGroup)
+// const grid = createMeshGrid(GRID_SIZE, GRID_SIZE, 0.1, 0.1)
+// const gridGroup = new THREE.Group()
+// grid.flat().forEach((mesh) => gridGroup.add(mesh))
+// scene.add(gridGroup)
 
-// grid.flat().forEach((mesh) => {
-//     const mat = mesh.material as THREE.MeshStandardMaterial
-//     mat.color.set('#ff0000')
-// })
+const geometry = new THREE.BoxGeometry(0.1, 0.1, 0.1)
+const material = new THREE.MeshBasicMaterial()
 
-export function renderFluidGrid2D(
-    grid: THREE.Mesh[][],
-    rows: number,
-    columns: number,
-    values: number[],
-    maxValue: number
-) {
-    for (let y = 0; y < rows; y++) {
-        for (let x = 0; x < columns; x++) {
-            const v = values[xyToIndex(x, y, rows)] // 0..400
-            const g = Math.round((v / maxValue) * 255)
+const grid = createInstanceGrid(
+    GRID_SIZE,
+    GRID_SIZE,
+    geometry,
+    material,
+    0xffffff,
+    0.1
+)
 
-            const mat = grid[y][x].material as THREE.MeshStandardMaterial
-            mat.color.set(`rgb(${g},${g},${g})`)
-        }
-    }
-}
+scene.add(grid)
 
 // gridGroup.rotation.x = THREE.MathUtils.degToRad(90)
 
@@ -92,7 +83,10 @@ const renderloop = () => {
 
     fluid.fadeDensity(1, 0, 500)
 
-    renderFluidGrid2D(grid, GRID_SIZE, GRID_SIZE, fluid.density, 200)
+    // renderFluidGrid2D(grid, GRID_SIZE, GRID_SIZE, fluid.density, 200)
+    renderFluidInstanceGrid2D(grid, GRID_SIZE, GRID_SIZE, fluid.density, 200)
+
+    grid.instanceColor!.needsUpdate = true
 }
 
 renderloop()
